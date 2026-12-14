@@ -4,7 +4,7 @@ function run1_rating_v_3
 % Practice uses a separate, prepared practice_order.mat (variable practice).
 % Set pilot_skip_practice true only for technical testing.
 %% Participant information (EDIT HERE)
-sub = 2;
+sub = 3
 base.subNum = sub;
 base.day = 1;
 base.sex = 'm';             % example: m/f; edit before real experiment
@@ -16,12 +16,12 @@ base.bmi = base.weight/(base.tall/100)^2;
 
 %% Settings (EDIT HERE)
 root = fileparts(mfilename('fullpath')); % place this file in FoodFaceStim root
-mini_screen = 1;            % 1 = debug window, 0 = full screen
+mini_screen = 0;            % 1 = debug window, 0 = full screen
 pilot_mode = true;          % separate output; never use for actual collection
 pilot_skip_practice = true; % allowed only in pilot mode
 preflight_only = false;     % true: check order and images without opening PTB
 pilot_blocks = 1;           % pilot executes first block only by default
-skip_sync_tests = 0;        % keep 0 for timing; 1 only for technical debugging
+skip_sync_tests = 1;        % keep 0 for timing; 1 only for technical debugging
 assert(pilot_mode || (~pilot_skip_practice && ~mini_screen && ~skip_sync_tests), ...
     'Real collection requires practice, fullscreen and sync tests.');
 validateattributes(sub,{'numeric'},{'scalar','integer','positive','finite'});
@@ -71,7 +71,7 @@ base.n_block=16; base.stim_duration=.3; base.fix_duration=1;
 base.scramble_grid=10; base.break_duration=60; base.long_break_duration=300;
 base.autosave_interval=24; base.rate_label={'Hunger','Stress','Arousal','Mood'};
 base.state_scale=-4:4; % legacy FoodStim_r7 scale
-base.image_size_px=300; base.eccentricity_px=220; % provisional center offset
+base.image_size_px=500; base.eccentricity_px=300; % provisional center offset
 base.background=128; base.fixation_size_px=12;
 KbName('UnifyKeyNames'); AssertOpenGL;
 cleanup=onCleanup(@() closePTB());
