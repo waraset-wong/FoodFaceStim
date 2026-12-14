@@ -4,7 +4,7 @@ clear; clc;
 
 %% 1. Settings
 root = fileparts(mfilename('fullpath'));
-Subject = 1; % Example: 1, [1:100], or [1 5 10]
+Subject = 3; % Example: 1, [1:100], or [1 5 10]
 subject_list = Subject;
 validateattributes(subject_list, {'numeric'}, ...
     {'vector','nonempty','real','integer','positive','finite'});
