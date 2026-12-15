@@ -1,12 +1,12 @@
 %% 01 | EDIT PARAMETER SUBJECT
-% FoodFaceStim V11.4 | run4_face_experiment.m
+% FoodFaceStim V11.5 | run4_face_experiment.m
 % Face | One upright or inverted face opposite noise
 if exist('pendingBlockFile','var')
     error('Unsaved block in %s. Run its section 04 before starting another script.',pendingBlockFile);
 end
 clear; clc;
 stepFile = 'run4_face_experiment';
-subNum = 999; %test 1007
+subNum = 999;
 day = 2; % 2 or 3
 session = 1;
 block = 1; % block within session
@@ -102,7 +102,13 @@ try
         assert(isequal(D.catalog,ffs_face('catalog',root,'face_practice')),'Cartoon catalog changed. Rebuild practice order.');
         D.practice=D.practice(day-1); D.practice.subNum=sub;
     else
-        D=load(fullfile(folder,'face_noise_order.mat'));
+        orderFile=fullfile(folder,'face_noise_order.mat');
+        if subNum==999
+            assert(isfile(orderFile),'Missing %s. Run run0_5_shared_999 with prepare_face=true through SAVE.',orderFile);
+        else
+            assert(isfile(orderFile),'Missing %s. Run run3_face_blocks for this subject.',orderFile);
+        end
+        D=load(orderFile);
         if subNum==999, assert(isequal(D.catalog,ffs_face('catalog',root,'face_use')),'Real Face catalog changed. Check order.'); end
     end
     assert(ismember(session,1:2) && ismember(block,1:10));

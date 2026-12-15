@@ -1,5 +1,5 @@
 %% 01 | EDIT PARAMETER SUBJECT
-% FoodFaceStim V11.4 | run4_food_experiment.m
+% FoodFaceStim V11.5 | run4_food_experiment.m
 % Food | Run one practice or EEG block
 if exist('pendingBlockFile','var')
     error('Unsaved block in %s. Run its section 04 before starting another script.',pendingBlockFile);
@@ -129,7 +129,11 @@ try
         p.practice_mode=true;
     else
     orderFile=fullfile(folder,sprintf('day%d_experiment_order_sbj_%d.mat',day,sub));
-    assert(isfile(orderFile),'Missing Run 3 order: %s',orderFile);
+    if subNum==999
+        assert(isfile(orderFile),'Missing %s. Check existing Food data and run run0_5_shared_999 with install_food=true for an empty Food setup.',orderFile);
+    else
+        assert(isfile(orderFile),'Missing Run 3 order: %s',orderFile);
+    end
     D=load(orderFile,'blocks','design','counts');
     assert(isfield(D.design,'version') && D.design.version==2,'Run 3 V2+ order required');
     assert(D.design.n_session==2 && D.design.n_block_per_session==10 && D.design.n_trial==60,'Expected 2 sessions x 10 blocks x 60 trials; use the latest order');
