@@ -24,8 +24,8 @@ assert(exist('stepFile','var') && strcmp(stepFile,'run1_food_rating'),'Run secti
 if exist('pendingBlockFile','var'), error('Save the previous block in section 04 first'); end
 stepReady=false;
 clear configuredStep;
-preflight_only = true; % Check paths without PTB. Set false for screen test.
-practice_mode = 0;         % 1 = practice only; 0 = main block
+preflight_only = 0       ; % Check paths without PTB. Set false for screen test.
+practice_mode = 1  ;         % 1 = practice only; 0 = main block
 practice_n_trial = 12;      % 12,24,36,48,60; balanced prefixes
 practice_state_rating = 1;  % 1 = Hunger/Stress/Arousal/Mood before AND after practice; 0 = skip
 mini_screen = 0;            % 0 = fullscreen; 1 = debug mini screen (practice only)

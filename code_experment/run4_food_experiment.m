@@ -6,7 +6,7 @@ if exist('pendingBlockFile','var')
 end
 clear; clc;
 stepFile = 'run4_food_experiment';
-subNum = 999;
+subNum = 1004; %test1004
 day = 2; % 2 or 3
 session = 1;
 block = 1; % block within session
@@ -19,7 +19,7 @@ if exist('pendingBlockFile','var'), error('Save the previous block in section 04
 stepReady=false;
 clear configuredStep;
 EEG = 0;       % 1 = send BioSemi hardware triggers; 0 = no port required
-practice_mode = 0; % 1 = practice only; 0 = main block
+practice_mode = 1; % 1 = practice only; 0 = main block
 practice_n_trial = 12; % 12,24,36,48,60
 practice_state_rating = 1; % 1 = pre/post state ratings in practice; 0 = skip
 % Derived settings (normally do not edit)
