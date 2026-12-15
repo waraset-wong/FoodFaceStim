@@ -1,13 +1,15 @@
 %% 01 | EDIT PARAMETER SUBJECT
-% FoodFaceStim V11.3 | Read-only tests. No PTB or hardware.
+% FoodFaceStim V11.4 | Read-only tests. No PTB or hardware.
 subNum=1000;
 %% 02 | EDIT PARAMETER SETTING PROGRAM
 check_face_practice=false;
 check_face_main=true; % requires face_demo from Run0.4
 %% 03 | CODE EXPERIMENT
-assert(isscalar(subNum) && ffs('is_test',subNum),'Use a test subject >=1000');
+assert(isscalar(subNum) && ffs('is_test',subNum),'Use a test subject >=999');
 root=ffs('root');
-assert(isequal(ffs('is_test',[999 1000 1001 1005 2000]),logical([0 1 1 1 1])));
+assert(isequal(ffs('is_test',[998 999 1000 1001 1005 2000]),logical([0 1 1 1 1 1])));
+assert(isequal(ffs('uses_demo',[998 999 1000]),logical([0 0 1])));
+assert(strcmp(ffs('face_set',999),'face_use'));
 for value=[0 -1 1000.5 NaN Inf]
     rejected=false;
     try, ffs('is_test',value); catch, rejected=true; end

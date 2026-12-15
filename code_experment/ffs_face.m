@@ -1,4 +1,4 @@
-% FoodFaceStim V11.3 | HELPER | ffs_face.m | Do not run directly
+% FoodFaceStim V11.4 | HELPER | ffs_face.m | Do not run directly
 function varargout=ffs_face(action,varargin)
 switch action
     case 'catalog', fn=@face_catalog;
@@ -47,6 +47,7 @@ for day=2:3
     total=zeros(C,2);
     for k=1:(20-19*isPr)
         q=struct(); q.subNum=subNum; q.day=day; q.mode=mode; q.picture_set=setName;
+        if ~isPr && subNum==999, q.is_test_subject=true; end
         q.session=ceil(k/10); q.block=mod(k-1,10)+1;
         q.n_session=2; q.n_block=10; q.n_block_per_session=10; q.n_trial=60; q.trial=1:60;
         if isPr

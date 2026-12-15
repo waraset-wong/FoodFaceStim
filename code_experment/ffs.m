@@ -1,4 +1,4 @@
-% FoodFaceStim V11.3 | HELPER | ffs.m | Do not run directly
+% FoodFaceStim V11.4 | HELPER | ffs.m | Do not run directly
 function varargout = ffs(action,varargin)
 % Usage: ffs('confirm',...), p=ffs('attach_day1',p,...), etc.
 % Edit DISPLAY SETTINGS below to change both Run 1 and Run 4 together.
@@ -27,6 +27,7 @@ switch char(action)
     case 'sequence_trigger', fn=@ffs_sequence_trigger;
     case 'validate_stimulus_trigger', fn=@ffs_validate_stimulus_trigger;
     case 'face_set', fn=@face_set;
+    case 'uses_demo', fn=@uses_demo;
     case 'is_test', fn=@is_test_subject;
     case 'root', fn=@project_root;
     case 'error_popup', fn=@ffs_error_popup;
@@ -278,7 +279,7 @@ for b=1:16
     assert(~isfield(q,'practice_mode') || ~q.practice_mode,'Practice data not allowed');
     if b==1, source.picture_set=ffs_picture_set(q); else, assert(strcmp(source.picture_set,ffs_picture_set(q)),'Picture set mismatch'); end
     assert(~strcmp(source.picture_set,'practice'),'Practice cannot enter main data');
-    if ~strcmp(source.picture_set,'legacy'), assert(strcmp(source.picture_set,'demo')==ffs('is_test',subNum),'Picture set/subject mismatch'); end
+    if ~strcmp(source.picture_set,'legacy'), assert(strcmp(source.picture_set,'demo')==uses_demo(subNum),'Picture set/subject mismatch'); end
     assert((isfield(q,'simulated') && logical(q.simulated))==ffs('is_test',subNum),'Day 1 simulation flag mismatch');
     for k=1:numel(fields)
         n=fields{k};
@@ -861,9 +862,14 @@ end
 function tf=is_test_subject(id)
 % One rule for all new subject IDs. Practice status is independent.
 validateattributes(id,{'numeric'},{'vector','nonempty','integer','positive','finite','real'});
-tf=id>=1000;
+tf=id>=999;
 end
 
 function name=face_set(subNum)
-if is_test_subject(subNum), name='face_demo'; else, name='face_use'; end
+if uses_demo(subNum), name='face_demo'; else, name='face_use'; end
+end
+
+function tf=uses_demo(id)
+is_test_subject(id); % validate IDs
+tf=id>=1000;
 end

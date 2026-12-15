@@ -1,12 +1,12 @@
 %% 01 | EDIT PARAMETER SUBJECT
-% FoodFaceStim V11.3 | run4_food_experiment.m
+% FoodFaceStim V11.4 | run4_food_experiment.m
 % Food | Run one practice or EEG block
 if exist('pendingBlockFile','var')
     error('Unsaved block in %s. Run its section 04 before starting another script.',pendingBlockFile);
 end
 clear; clc;
 stepFile = 'run4_food_experiment';
-subNum = 1004;
+subNum = 999;
 day = 2; % 2 or 3
 session = 1;
 block = 1; % block within session
@@ -87,6 +87,9 @@ try
     if skip_sync_tests, fprintf(2,'WARNING: PTB sync checks bypassed. Timing is not independently validated.\n'); end
     if practice_mode && EEG, fprintf(2,'PRACTICE EEG: use a separate EEG recording, not the main recording.\n'); end
 
+    if subNum==999
+        assert(isfile(fullfile(root,'data','sub999','real_image_test_999.mat')),'Run run0_5_shared_999 first.');
+    end
     subDir=fullfile(root,'data',sprintf('sub%d',sub)); folder=fullfile(subDir,sprintf('day%d',day));
     % Order-only preflight must remain usable without PTB or display checks.
     if ~preflight_only
@@ -115,6 +118,7 @@ try
     if ~practice_mode && skip_sync_tests, summary=sprintf('%s\n\nWARNING: Timing not independently validated.',summary); end
     if practice_mode && EEG, summary=sprintf('%s\nUse a separate practice EEG recording.',summary); end
     if ffs('is_test',subNum), idLabel='TEST SUBJECT'; else, idLabel='STUDY SUBJECT'; end
+    if subNum==999 && ~practice_mode, idLabel='TEST 999 | REAL IMAGES | EXCLUDE FROM ANALYSIS'; end
     summary=sprintf('%s | ID %d\n%s',idLabel,subNum,summary);
     if ~ffs('confirm',confirm_before_start || (~practice_mode && skip_sync_tests),summary), return; end
     prep_clock=tic; fprintf('[PREPARE] Loading order and checking metadata...\n'); drawnow;
@@ -140,11 +144,18 @@ try
     p=ffs('attach_day1',p,fullfile(subDir,'day1'));
     assert(any(strcmp(p.day1_hand,{'r','l'})),'Hand must be r/l');
         assert(ismember(ffs('picture_set',p),{'demo','use'}),'New main collection requires V3 picture order');
-        assert(strcmp(ffs('picture_set',p),'demo')==logical(p.simulated),'Picture set/subject mismatch');
+        assert(strcmp(ffs('picture_set',p),'demo')==ffs('uses_demo',subNum),'Picture set/subject mismatch');
         p.practice_mode=false;
     end
     % Keep the immutable Run 3/Practice order codes; replace only the actual Run 4 stimulus codes.
     p=ffs('food_paths',p);
+    if subNum==999 && ~practice_mode
+        for field={'image_path','image_scramble_path'}
+            paths=strrep(string(p.(field{1})),char(92),'/');
+            assert(all(startsWith(paths,'picture/food_use/')),'999 requires food_use.');
+            assert(all(isfile(fullfile(root,paths))),'Real Food pairs missing. Run run0_1_food_setting with picture_set=use.');
+        end
+    end
     p.order_trigger=double(p.trigger);
     p.stimulus_trigger_scheme='trial_sequence_modulo';
     p.stimulus_trigger_version=2;
@@ -216,6 +227,10 @@ try
     p.order_prepare_seconds=toc(prep_clock); clear records;
     fprintf('[PREPARE] Completed in %.2f s\n',p.order_prepare_seconds);
     p.state_rating_enabled=state_rating_enabled; p.practice_state_rating=logical(practice_state_rating);
+    if subNum==999
+        p.is_test_subject=true; p.test_real_images=~practice_mode;
+        p.synthetic_day1=~practice_mode && ~isfield(p,'other_path');
+    end
     p.test_mode = test_mode;
     p.EEG_enabled = EEG;
     p.print_trial_live = print_trial_live;

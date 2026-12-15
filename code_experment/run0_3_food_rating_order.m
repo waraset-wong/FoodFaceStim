@@ -1,12 +1,12 @@
 %% 01 | EDIT PARAMETER SUBJECT
-% FoodFaceStim V11.3 | run0_3_food_rating_order.m
+% FoodFaceStim V11.4 | run0_3_food_rating_order.m
 % Food | Create subject-specific Day 1 schedules.
 if exist('pendingBlockFile','var')
     error('Unsaved block in %s. Run its section 04 before starting another script.',pendingBlockFile);
 end
 clear; clc;
 stepFile = 'run0_3_food_rating_order';
-subNum = 1001; % scalar or vector, e.g. 1:100
+subNum = 1000; % scalar or vector, e.g. 1:100
 
 %% 02 | EDIT PARAMETER SETTING PROGRAM
 assert(exist('stepFile','var') && strcmp(stepFile,'run0_3_food_rating_order'),'Run section 01 in this file first.');
@@ -15,7 +15,9 @@ stepReady=false;
 clear configuredStep;
 testFlags=ffs('is_test',subNum);
 assert(all(testFlags) || ~any(testFlags),'Separate test and study IDs into two runs.');
-if all(testFlags), picture_set='demo'; else, picture_set='use'; end
+demoFlags=ffs('uses_demo',subNum);
+assert(all(demoFlags) || ~any(demoFlags),'Separate ID 999 from demo IDs');
+if all(demoFlags), picture_set='demo'; else, picture_set='use'; end
 n_block = 16;
 n_trial = 96;
 n_image = 256;
@@ -36,7 +38,7 @@ try
     validateattributes(subNum,{'numeric'},{'vector','nonempty','integer','positive','finite'});
     subNum = unique(subNum(:)','stable');
     assert(ismember(picture_set,{'demo','use'}),'Choose demo or use');
-    assert(all(ffs('is_test',subNum)==strcmp(picture_set,'demo')),'Food picture set does not match test ID');
+    assert(all(ffs('uses_demo',subNum)==strcmp(picture_set,'demo')),'Food picture set does not match test ID');
     fields = {'image_global_id','image_local_id','image_name','image_path', ...
         'image_scramble_name','image_scramble_path','image_type_food_object', ...
         'image_valence_positive_neutral_negative'};

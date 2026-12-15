@@ -1,5 +1,5 @@
 %% 01 | EDIT PARAMETER SUBJECT
-% FoodFaceStim V11.3 | run1_food_rating.m
+% FoodFaceStim V11.4 | run1_food_rating.m
 % Food | Day 1 ratings
 if exist('pendingBlockFile','var')
     error('Unsaved block in %s. Run its section 04 before starting another script.',pendingBlockFile);
@@ -24,7 +24,7 @@ assert(exist('stepFile','var') && strcmp(stepFile,'run1_food_rating'),'Run secti
 if exist('pendingBlockFile','var'), error('Save the previous block in section 04 first'); end
 stepReady=false;
 clear configuredStep;
-preflight_only = false ; % Check paths without PTB. Set false for screen test.
+preflight_only = true; % Check paths without PTB. Set false for screen test.
 practice_mode = 0;         % 1 = practice only; 0 = main block
 practice_n_trial = 12;      % 12,24,36,48,60; balanced prefixes
 practice_state_rating = 1;  % 1 = Hunger/Stress/Arousal/Mood before AND after practice; 0 = skip
@@ -105,7 +105,7 @@ try
     assert(s.subNum==p.subNum && s.day==1 && s.block==p.block,'Order mismatch');
     p = mergeBlock(p,s,96,8);
     assert(ismember(ffs('picture_set',p),{'demo','use'}),'New main collection requires V3 picture order');
-    assert(strcmp(ffs('picture_set',p),'demo')==p.simulated,'Picture set/subject mismatch');
+    assert(strcmp(ffs('picture_set',p),'demo')==ffs('uses_demo',subNum),'Picture set/subject mismatch');
     file = fullfile(out,sprintf('day1_block%02d.mat',p.block));
     assert(~isfile(fullfile(out,sprintf('block%02d.mat',p.block))),'Legacy block exists; rename or archive it before continuing.');
     assert(~isfile(file),'Block already exists: %s. Main block will not be overwritten.',file);
