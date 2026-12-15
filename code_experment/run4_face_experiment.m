@@ -6,7 +6,7 @@ if exist('pendingBlockFile','var')
 end
 clear; clc;
 stepFile = 'run4_face_experiment';
-subNum = 999;
+subNum = 1007;
 day = 2; % 2 or 3
 session = 1;
 block = 1; % block within session
