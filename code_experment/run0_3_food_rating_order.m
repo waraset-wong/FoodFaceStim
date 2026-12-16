@@ -6,7 +6,7 @@ if exist('pendingBlockFile','var')
 end
 clear; clc;
 stepFile = 'run0_3_food_rating_order';
-subNum = 1000; % scalar or vector, e.g. 1:100
+subNum = 1; % scalar or vector, e.g. 1:100
 
 %% 02 | EDIT PARAMETER SETTING PROGRAM
 assert(exist('stepFile','var') && strcmp(stepFile,'run0_3_food_rating_order'),'Run section 01 in this file first.');

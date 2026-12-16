@@ -13,7 +13,7 @@ assert(exist('stepFile','var') && strcmp(stepFile,'run0_1_food_setting'),'Run se
 if exist('pendingBlockFile','var'), error('Save the previous block in section 04 first'); end
 stepReady=false;
 clear configuredStep;
-picture_set = 'practice';  % demo / use / practice; run once for each populated set
+picture_set = 'use';  % demo / use / practice; run once for each populated set
 n_image = 256; if strcmp(picture_set,'practice'), n_image=10; end
 image_size = [1000 1000];  % [height width] in pixels
 scramble_grid = 10;        % 10 x 10 tiles, no rotation or color change

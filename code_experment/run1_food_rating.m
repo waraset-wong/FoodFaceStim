@@ -1,12 +1,12 @@
 %% 01 | EDIT PARAMETER SUBJECT
-% FoodFaceStim V11.4 | run1_food_rating.m
+% FoodFaceStim V11.7 | run1_food_rating.m
 % Food | Day 1 ratings
 if exist('pendingBlockFile','var')
     error('Unsaved block in %s. Run its section 04 before starting another script.',pendingBlockFile);
 end
 clear; clc;
 stepFile = 'run1_food_rating';
-subNum = 1001;
+subNum = 1 ;
 p.subNum = subNum;
 p.day = 1;
 p.block = 1;                % choose 1 to 16 manually
@@ -24,8 +24,8 @@ assert(exist('stepFile','var') && strcmp(stepFile,'run1_food_rating'),'Run secti
 if exist('pendingBlockFile','var'), error('Save the previous block in section 04 first'); end
 stepReady=false;
 clear configuredStep;
-preflight_only = 0       ; % Check paths without PTB. Set false for screen test.
-practice_mode = 1  ;         % 1 = practice only; 0 = main block
+preflight_only =  0; % Check paths without PTB. Set 0 for screen test.
+practice_mode = 0;         % 1 = practice only; 0 = main block
 practice_n_trial = 12;      % 12,24,36,48,60; balanced prefixes
 practice_state_rating = 1;  % 1 = Hunger/Stress/Arousal/Mood before AND after practice; 0 = skip
 mini_screen = 0;            % 0 = fullscreen; 1 = debug mini screen (practice only)
@@ -172,10 +172,24 @@ try
         end
         instruction(win,p,{heading,'Keep looking at the center fixation.', ...
             'Object                 Unsure                 Food','Press SPACE to start.'},keys);
+        phaseOrigin=GetSecs;
+        p.block_phases=struct('enabled',~practice_mode);
+        if ~practice_mode
+            io=ffs('run4_helpers');
+            assert(isfield(io,'phase'),'Install V11.7 ffs.m');
+            p.block_phases.still_before=io.phase(win,p,keys,phaseOrigin,'still_before',[]);
+        end
         if p.state_rating_enabled, fprintf('Pre-block state rating\n'); p.rate1=state(win,p,keys,p.rate_label); end
-        p=task(p,win,cx,cy,tex,keys);
+        if ~practice_mode
+            release(keys);
+            p.block_phases.ready=io.phase(win,p,keys,phaseOrigin,'ready',[]);
+        end
+        p=task(p,win,cx,cy,tex,keys,phaseOrigin);
         Screen('Close',tex(:)');
         if p.state_rating_enabled, fprintf('Post-block state rating\n'); p.rate2=state(win,p,keys,p.rate_label); end
+        if ~practice_mode
+            p.block_phases.still_after=io.phase(win,p,keys,phaseOrigin,'still_after',[]);
+        end
         p=ffs('timing_report',p);
         p.completed_block=true;
         % No final key wait. Release PTB before any network file operations.
@@ -243,12 +257,13 @@ f={'response_food_object_unsure','response_correct_incorrect_unsure','rt_categor
 for j=1:numel(f), p.(f{j})=nan(1,p.n_trial); end
 p.completed_trial=false(1,p.n_trial); p.completed_block=false;
 end
-function p=task(p,w,cx,cy,tex,keys)
+function p=task(p,w,cx,cy,tex,keys,phaseOrigin)
 p=resetResponses(p);
 L=CenterRectOnPointd([0 0 p.image_size_px p.image_size_px],cx-p.eccentricity_px,cy);
 R=CenterRectOnPointd([0 0 p.image_size_px p.image_size_px],cx+p.eccentricity_px,cy);
 % All textures loaded before SPACE; no file reads or texture creation in trials.
 origin=GetSecs;
+p.block_phases.task_origin_s=origin-phaseOrigin;
 for j=1:p.n_trial
     release(keys);
     ffs('draw_fixation',w,cx,cy,p); fix_on=Screen('Flip',w);

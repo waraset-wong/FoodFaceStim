@@ -1,12 +1,12 @@
 %% 01 | EDIT PARAMETER SUBJECT
-% FoodFaceStim V11.5 | run4_face_experiment.m
+% FoodFaceStim V11.6 | run4_face_experiment.m
 % Face | One upright or inverted face opposite noise
 if exist('pendingBlockFile','var')
     error('Unsaved block in %s. Run its section 04 before starting another script.',pendingBlockFile);
 end
 clear; clc;
 stepFile = 'run4_face_experiment';
-subNum = 999;
+subNum = 1007;
 day = 2; % 2 or 3
 session = 1;
 block = 1; % block within session
@@ -59,6 +59,7 @@ if exist('pendingBlockFile','var'), error('Save the previous block in section 04
 stepReady=false;
 try
     io=ffs('run4_helpers');
+    assert(isfield(io,'phase'),'Install V11.6 ffs.m with Run 4 and clear ffs.');
     % Load order and check settings
     root=ffs('root');
     validateattributes(sub,{'numeric'},{'scalar','integer','positive','finite'});
@@ -322,13 +323,22 @@ try
             io.send(SerialPort,EEG,251);
         end
         fprintf('Block start | trigger 251 | host time=%.6f | EEG=%d\n',p.time_block_start_trigger,EEG);
+        % Main block only. Keep 251 and 252 around the complete sequence.
+        p.block_phases=struct('enabled',~practice_mode);
+        if ~practice_mode
+            p.block_phases.still_before=io.phase(win,p,keys,origin,'still_before',[]);
+        end
         if p.state_rating_enabled, fprintf('Pre-block state rating\n'); [p.rate1,p.rt_rate1,p.time_rate1_trigger]=io.state(win,p,keys,p.rate_label,SerialPort,EEG,241:244,origin); end
         io.release(keys);
         mask=zeros(1,256); mask([keys.rate keys.esc])=1;
         KbQueueCreate([],mask); queue_created=true;
         KbQueueStart; queue_started=true; KbQueueFlush([],3);
         % Scale remains visible in both phases; no extra fixation between trials.
-        io.draw_trial_screen(win,p,ratingTex); f0=Screen('Flip',win);
+        if practice_mode
+            io.draw_trial_screen(win,p,ratingTex); f0=Screen('Flip',win);
+        else
+            [p.block_phases.ready,f0]=io.phase(win,p,keys,origin,'ready',ratingTex);
+        end
         for j=1:p.n_trial
             p.time_iti_onset(j)=f0-origin;
             io.draw_trial_screen(win,p,ratingTex);
@@ -372,6 +382,9 @@ try
         KbQueueStop; queue_started=false;
         KbQueueRelease; queue_created=false; Screen('Close',tex(:)'); if ~isempty(ratingTex), Screen('Close',ratingTex); end
         if p.state_rating_enabled, [p.rate2,p.rt_rate2,p.time_rate2_trigger]=io.state(win,p,keys,p.rate_label,SerialPort,EEG,246:249,origin); end
+        if ~practice_mode
+            p.block_phases.still_after=io.phase(win,p,keys,origin,'still_after',[]);
+        end
         if EEG
             p.time_block_end_trigger = GetSecs-origin;
             io.send(SerialPort,EEG,252);

@@ -1,4 +1,4 @@
-% FoodFaceStim V11.4 | HELPER | ffs.m | Do not run directly
+% FoodFaceStim V11.7 | HELPER | ffs.m | Do not run directly
 function varargout = ffs(action,varargin)
 % Usage: ffs('confirm',...), p=ffs('attach_day1',p,...), etc.
 % Edit DISPLAY SETTINGS below to change both Run 1 and Run 4 together.
@@ -773,12 +773,42 @@ end
 function h=run4_helpers()
 h.send=@send;
 h.state=@state;
+h.phase=@run4_phase;
 h.release=@release;
 h.answer=@answer;
 h.draw_trial_screen=@draw_trial_screen;
 h.readEvents=@readEvents;
 h.printTrial=@printTrial;
 end
+function [phase,off]=run4_phase(w,p,keys,origin,label,ratingTex)
+% Main only. Offset of Ready is also the first ITI onset.
+isReady=strcmp(label,'ready');
+if isReady
+    seconds=3; message='Ready';
+else
+    assert(ismember(string(label),["still_before","still_after"]));
+    seconds=10; message='Please keep still.';
+end
+[cx,cy]=RectCenter(Screen('Rect',w));
+ffs_draw_fixation(w,cx,cy,p);
+ffs_draw_lines(w,p,{message},[.50 .34],p.display.font_size_px);
+on=Screen('Flip',w);
+if isReady && p.day~=1
+    draw_trial_screen(w,p,ratingTex);
+else
+    ffs_draw_fixation(w,cx,cy,p);
+end
+when=ffs_flip_deadline(on,seconds,p.ifi);
+while GetSecs < when-2*p.ifi
+    [~,~,c]=KbCheck;
+    if c(keys.esc), error('Run4:Abort','Aborted during %s. Unfinished block not saved.',label); end
+    WaitSecs('YieldSecs',.003);
+end
+[off,~,~,missed]=Screen('Flip',w,when);
+phase=struct('target_s',seconds,'onset_s',on-origin,'offset_s',off-origin,...
+    'actual_s',off-on,'missed_flip',missed);
+end
+
 function send(port,enabled,code)
 % Keep console output outside this time-critical function.
 if enabled
