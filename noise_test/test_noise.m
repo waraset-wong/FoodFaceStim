@@ -2,7 +2,7 @@ function test_noise
 [X,Y]=meshgrid(1:1000);
 A=uint8(cat(3,mod(X,256),mod(Y,256),mod(X+Y,256)));
 P=[201 201;600 201;600 600;201 600];
-for m=1:3
+for m=1:4
     Q=P;
     if m==3, Q(1,1)=240; end
     mask=inpolygon(X,Y,Q(:,1),Q(:,2));
@@ -17,7 +17,7 @@ for n=[4 8 10]
     rad=300+90*mod((1:n)',2);
     Q=round(500+rad.*[cos(t) sin(t)]);
     mask=inpolygon(X,Y,Q(:,1),Q(:,2));
-    for m=1:3
+    for m=1:4
         [B,map]=make_noise(A,Q,m,10,60,42,7);
         if m~=1, assert(nnz(map(:)~=(1:100)')==7); end
         delta=any(B~=A,3);
@@ -25,6 +25,9 @@ for n=[4 8 10]
         assert(isequal(sortrows(reshape(A,[],3)),sortrows(reshape(B,[],3))));
     end
 end
+[firstGrid,mapG]=make_noise(A,P,3,10,60,42,12);
+[firstSmear,mapS]=make_noise(A,P,4,10,60,42,12);
+assert(isequal(mapG,mapS) && ~isequal(firstGrid,firstSmear));
 tmp=[tempname '.png'];
 cleanup=onCleanup(@()delete(tmp));
 for sz={[300 600],[1200 600],[1000 1000],[1 20]}

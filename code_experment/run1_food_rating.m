@@ -1,4 +1,4 @@
-%% 01 | EDIT PARAMETER SUBJECT
+        %% 01 | EDIT PARAMETER SUBJECT
 % FoodFaceStim V11.7 | run1_food_rating.m
 % Food | Day 1 ratings
 if exist('pendingBlockFile','var')

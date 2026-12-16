@@ -4,7 +4,7 @@ assert(isa(A,'uint8') && isequal(size(A),[1000 1000 3]));
 noise_polygon(P);
 validateattributes(seed,{'numeric'},{'integer','scalar','>=',0,'<=',2^32-1});
 validateattributes(r,{'numeric'},{'integer','scalar','>=',1,'<=',300});
-validateattributes(mode,{'numeric'},{'integer','scalar','>=',1,'<=',3});
+validateattributes(mode,{'numeric'},{'integer','scalar','>=',1,'<=',4});
 if nargin<7, count=0; end
 validateattributes(count,{'numeric'},{'scalar','integer','>=',0});
 [X,Y]=meshgrid(1:1000);
@@ -29,6 +29,11 @@ if mode~=1
     if count==0, count=numel(ids); end
     assert(count>=2 && count<=numel(ids),'Choose 2 to %d occupied cells or 0 for all.',numel(ids));
     ids=ids(randperm(s,count));
+    % Draw the tile order first in both modes to keep random choices matched.
+    if mode==4
+        A=applySmear(A,M,r,s);
+        B=A;
+    end
     [~,order]=sort(n(ids)); ids=ids(order);
     map=reshape(1:g*g,g,g);
     % Keep equal-size groups together, merging singleton groups.
@@ -52,7 +57,12 @@ if mode~=1
     end
 end
 %% Reversible pixel shifts along each contiguous span inside the polygon.
-if mode~=2
+if mode==1 || mode==3
+    B=applySmear(B,M,r,s);
+end
+end
+
+function B=applySmear(B,M,r,s)
     for pass=1:2
         B=permute(B,[2 1 3]); M=M.';
         shift=round(r*interp1(linspace(1,1000,26),2*rand(s,1,26)-1,1:1000,'pchip'));
@@ -65,5 +75,4 @@ if mode~=2
             end
         end
     end
-end
 end

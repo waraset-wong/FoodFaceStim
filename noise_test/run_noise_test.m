@@ -30,7 +30,8 @@ if isfile(preset)
 end
 f=figure('Name','Noise test | source coordinates','NumberTitle','off','Color','w');
 cleanup=onCleanup(@()deleteIfOpen(f));
-B=[]; names={'Sharp smear','Grid scramble','Grid + smear'};
+B=[]; names={'Sharp smear','Grid scramble','Grid then Smear','Smear then Grid'};
+orders={'smear','grid','grid_then_smear','smear_then_grid'};
 while isgraphics(f)
     %% Preview selection BEFORE processing
     figure(f); clf(f);
@@ -110,6 +111,13 @@ while isgraphics(f)
             if ~ismember(string(gridOn),["Yes" "No"]), continue; end
             m=strcmp(smear,'Yes')+2*strcmp(gridOn,'Yes');
             assert(m>0,'Enable smear or grid. Use Full image to select the entire picture.');
+            if m==3
+                options={'Grid then Smear','Smear then Grid'};
+                pick=questdlg('Which effect should run first?','Processing order',...
+                    options{1},options{2},'Cancel',options{1+(mode==4)});
+                if isempty(pick) || strcmp(pick,'Cancel'), continue; end
+                m=3+strcmp(pick,options{2});
+            end
             prompts={'Seed (0..4294967295)'};
             values=seed;
             if m~=1
@@ -150,7 +158,7 @@ while isgraphics(f)
             sides={'left','right'};
             cfg=struct('version',3,'category',category,'source_file',file,...
                 'canvas_px',[1000 1000],'outline_xy',P,'points',np,...
-                'mode',mode,'noise',names{mode},'seed',seed,'grid_enabled',mode~=1,...
+                'mode',mode,'noise',names{mode},'processing_order',orders{mode},'seed',seed,'grid_enabled',mode~=1,...
                 'grid_per_side',g,'tiles_requested_zero_means_all',count,...
                 'tiles_moved',nnz(map(:)~=reshape(1:numel(map),[],1)),...
                 'smear_enabled',mode~=2,'smear_distance_px',r,...
