@@ -1,18 +1,25 @@
+วาง noise_test ไว้ใน FoodFaceStim ข้าง picture คัดลอกทั้งโฟลเดอร์รวม +ffsnoise แล้วเปิด run_noise_test.m จากโฟลเดอร์ใหม่
+หน้าต่างเลือกภาพเปิดที่ FoodFaceStim/picture ถ้าไม่มีจะเปิดโฟลเดอร์แม่และแจ้ง path ใน Command Window
 เปิดโฟลเดอร์ noise_test ใน MATLAB แล้วพิมพ์ run_noise_test
 เลือกภาพขนาดใดก็ได้ที่ imread อ่านได้ ภาพจะคงสัดส่วนและเติมขอบเทา RGB 128 ให้ครบ 1000 × 1000 พิกเซล
 ถ้าอ่านไม่ได้ เช่น AVIF ให้ติดตั้ง Python พร้อม Pillow รุ่นที่รองรับและเรียก python ได้บน Windows
 Click outline points หรือ Enter coordinates แล้วกรอกจำนวนจุด เริ่มที่ 4 เลือกได้ตั้งแต่ 3 จุด
 เรียงตามขอบตามเข็มหรือทวนเข็ม ห้ามตัดกัน ไม่ต้องคลิกจุดแรกซ้ำ กรอก x y บนภาพใหม่ มุมซ้ายบน 1 1
 Full image เลือกทั้งภาพรวมขอบเทา ใช้ View unobstructed ROI ตรวจขอบเขต
-Noise settings เลือก Yes หรือ No แยกสำหรับระเลงและสลับกริด เปิดอย่างน้อยหนึ่งอย่าง
+Noise settings เริ่มด้วย Smear 1 ครั้ง กด Clear all เพื่อเริ่มใหม่ แล้วเพิ่ม Add Grid หรือ Add Smear ตามลำดับจากบนลงล่าง
+Repeat count = จำนวนครั้งในแถวนั้น Starting seed = ค่าเริ่มสุ่ม รอบต่อไปบวก 1 วนกลับที่ 2^32
+เลือกแถวแล้วกด Edit แก้ค่า Duplicate คัดลอกพร้อม seed ใหม่ Move up / Move down เลื่อนลำดับ Delete ลบ
+Apply ยืนยันรายการ Cancel กลับไปใช้ชุดก่อนแก้ แต่ละขั้นใช้ผลจากขั้นก่อนหน้าในกรอบเดียวกัน
+ตัวอย่าง Grid 10x10 สองครั้ง → Smear 60 px หนึ่งครั้ง → Grid 20x20 สามครั้ง รวม 6 รอบ
+กด Generate / compare เพื่อเริ่มจากภาพต้นฉบับทุกครั้ง กด Cancel ในหน้าความคืบหน้าเพื่อหยุดระหว่างรอบ
 Grid N คือจำนวนช่องต่อด้าน 10 = 10 × 10 ช่อง Tiles to move คือจำนวนช่องที่จะสลับ เช่น 8 หรือ 0 เพื่อใช้ทุกช่องที่มีภาพในกรอบ
 ถ้าเลือกเกินช่องที่มีในกรอบ ให้ลดจำนวนลง ช่องพื้นที่ไม่เท่ากันจะย้ายพิกเซลเท่าที่กลุ่มนั้นมีร่วมกัน
 Sharp smear เลื่อนพิกเซลตามแนวโค้งสองแกนภายในกรอบ ไม่เฉลี่ยสี อาจเกิดรอยต่อที่ขอบ ระยะ 1–300 px
-เมื่อเปิดทั้งสองอย่าง เลือก Grid then Smear (สลับก่อน) หรือ Smear then Grid (ละเลงก่อน) ได้ จำนวนช่องจำกัดเฉพาะขั้นสลับกริด
+หน้าเลือกจุดแสดงเส้นของกริดแรก ส่วนรายการทั้งหมดดูที่ Noise settings
 Generate / compare คลิกกลับเมนู PTB fullscreen ใช้ Psychtoolbox ปุ่มลูกศรปรับขนาดและระยะ S สลับข้าง H ซ่อนข้อความ Esc กลับ
 Save PNG + MAT + JSON preset บันทึก original_1000.png, noise.png และ settings.mat ในโฟลเดอร์ใหม่ ดูตำแหน่งใน Command Window
 ทำซ้ำจากโฟลเดอร์ผลลัพธ์หลังเพิ่ม noise_test ใน path แล้ว
-load('settings.mat'); B=make_noise(imread('original_1000.png'),P,mode,g,r,seed,count);
+load('settings.mat'); B=ffsnoise.noise_sequence(imread('original_1000.png'),P,steps,legacyMode); B=ffsnoise.noise_color(B,gray);
 ทดสอบโดยพิมพ์ test_noise ในโฟลเดอร์โปรแกรม
 
 เลือก Face / Food / Other ตอนเริ่ม โปรแกรมแยกโฟลเดอร์และค่าล่าสุดตามหมวด
@@ -23,6 +30,12 @@ G สลับสีและเทาทั้งสองภาพ S สลั
 ส่ง Face_preset.json และ Food_preset.json ให้ GPT เทียบค่าที่เลือกได้ ไฟล์มีชื่อภาพต้นทางแต่ไม่มี path
 main.png และ noise.png มีสีตามที่เลือก ภาพหลักตั้งตรงเสมอ original_1000.png เก็บภาพก่อนเปลี่ยนสี
 ครั้งต่อไปเลือก Settings only เพื่อใช้ค่าเดิมทั่วภาพ หรือ Settings + saved outline เพื่อใช้จุดเดิมด้วย ตรวจกรอบก่อนใช้กับภาพใหม่
-ค่า grid และ smear ที่ปิดอยู่ยังแสดงใน JSON ให้ดู grid_enabled และ smear_enabled ประกอบ
+JSON เก็บ steps เรียงตามลำดับ Grid ใช้ grid และ tiles ส่วน Smear ใช้ radius ทั้งสองแบบใช้ times และ seed
+Preset เก่าที่ใช้สองเอฟเฟกต์ยังใช้การสุ่มแบบเดิมจนกว่าจะแก้รายการแล้วกด Apply จากนั้นแต่ละแถวจะใช้ seed ของตัวเอง
 
-JSON เก็บ processing_order และ mode โดย 1 = ละเลง 2 = กริด 3 = กริดก่อน 4 = ละเลงก่อน ค่ารุ่นเดิมยังใช้ได้
+Apply ปิด Noise settings ทันที Cancel และ X ยกเลิกการแก้ไข
+Generate / compare ใช้หน้าต่างภาพเดิม กด Back to menu คลิกภาพ หรือกดปุ่มบนแป้นพิมพ์เพื่อกลับ
+ผลลัพธ์อยู่ใน noise_test/gen_noise_log/<Face หรือ Food หรือ Other>/
+Save/ปีเดือนวัน_ชั่วโมงนาทีวินาที_มิลลิวินาที_ลำดับ/ เก็บ PNG, MAT, settings และ preset ของแต่ละครั้ง
+PTB/ปีเดือนวัน_ชั่วโมงนาทีวินาที_มิลลิวินาที_ลำดับ/ เก็บ JSON ตอนออกจาก PTB
+เปิดใหม่จะเสนอ preset จาก Save ล่าสุดในหมวดนั้น ถ้ายังไม่มีจะค้นจากโฟลเดอร์หมวดเดิม
