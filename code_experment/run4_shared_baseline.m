@@ -94,7 +94,8 @@ p.background=128; p.display=ffs('display_settings');
 cleanup=onCleanup(@closeDisplay);
 [ok,w,rect,p.refresh_check]=ffs('open_checked_display',mode.screen,p.background,0,60,.5,mode);
 assert(ok,'Display check failed.');
-HideCursor; p=ffs('apply_display',w,p,0);
+inputGuard=ffs_input_guard(true); %#ok<NASGU>
+ p=ffs('apply_display',w,p,0);
 [cx,cy]=RectCenter(rect); ifi=p.refresh_check.ifi;
 esc=KbName('ESCAPE'); space=KbName('space');
 cue='Open your eyes at the first tone.';
@@ -145,5 +146,5 @@ function abortCheck(k,esc)
 if k(esc), error('Baseline:Abort','Stopped with ESC. No completed block saved.'); end
 end
 function closeDisplay()
-Screen('CloseAll'); ShowCursor;
+Screen('CloseAll');
 end

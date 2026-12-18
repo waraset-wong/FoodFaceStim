@@ -1,5 +1,5 @@
 function test_noise
-assert(nargin(@ffsnoise.noise_screen)==7 && nargout(@ffsnoise.noise_screen)==7,'Unexpected PTB preview function signature.');
+assert(nargin(@ffsnoise.noise_screen)==8 && nargout(@ffsnoise.noise_screen)==9,'Unexpected PTB preview function signature.');
 [X,Y]=meshgrid(1:1000);
 A=uint8(cat(3,mod(X,256),mod(Y,256),mod(X+Y,256)));
 P=[201 201;600 201;600 600;201 600];
@@ -58,5 +58,38 @@ for m=3:4
     old=struct('mode',m,'smear_distance_px',60,'grid_per_side',10,'tiles_requested_zero_means_all',8,'seed',42);
     assert(isequal(ffsnoise.noise_sequence(A,P,ffsnoise.noise_steps(old),m),ffsnoise.make_noise(A,P,m,10,60,42,8)));
 end
+a=ffsnoise.noise_steps(); a.effect='Spiral';
+a.spiralRadius=100; a.strength=3.14;
+Z=ffsnoise.noise_sequence(A,P,a);
+changed=any(Z~=A,3);
+assert(any(changed(:)) && ~any(changed(:) & ((X(:)-500.5).^2+(Y(:)-500.5).^2>=100^2)));
+a=ffsnoise.noise_steps(); a.effect='Spiral';
+b=a; b.effect='MainSub'; b.main=4; b.sub=5;
+old=struct('steps',rmfield(seq,{'main','sub','strength'}));
+assert(isequal(ffsnoise.noise_steps(old),seq));
+C=ffsnoise.noise_sequence(A,P,[a b]);
+assert(isequal(C,ffsnoise.noise_sequence(A,P,ffsnoise.noise_steps(jsondecode(jsonencode(struct('steps',[a b])))))));
+assert(~isequal(C,ffsnoise.noise_sequence(A,P,[b a])));
+[D,map]=ffsnoise.region_effect(A,P,b,42);
+assert(isequal(floor((map-1)/25),floor((0:399)'/25)));
+assert(isequal(sort(map),(1:400)'));
+Q=[101 105;475 109;385 491;115 389];
+mask=inpolygon(X,Y,Q(:,1),Q(:,2));
+C=ffsnoise.noise_sequence(A,Q,[a b]);
+delta=any(C~=A,3);
+assert(any(delta(:)) && ~any(delta(~mask)));
+Q=[1 1;1000 1;1000 1000;1 1000];
+marker=zeros(size(A),'uint8'); marker(496:505,596:605,1)=255;
+a=ffsnoise.noise_steps(); a.effect='Spiral'; a.strength=pi/2;
+for signValue=[1 -1]
+    a.strength=signValue*pi/2;
+    Z=ffsnoise.noise_sequence(marker,Q,a);
+    [yy,~]=find(Z(:,:,1));
+    assert(signValue*(500.5-mean(yy))>90);
+end
+a.originX=265; a.originY=730; a.spiralRadius=80;
+Z=ffsnoise.noise_sequence(A,Q,a);
+changed=any(Z~=A,3);
+assert(any(changed(:)) && ~any(changed(:) & ((X(:)-265).^2+(Y(:)-730).^2>=80^2)));
 disp('Noise checks passed');
 end

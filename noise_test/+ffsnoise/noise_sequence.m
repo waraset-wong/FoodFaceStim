@@ -25,7 +25,11 @@ for i=1:numel(steps)
         end
         seed=mod(a.seed+mod(pass-1,2^32),2^32);
         try
-            [B,map]=ffsnoise.make_noise(B,P,mode,a.grid,a.radius,seed,a.tiles);
+            if any(strcmp(a.effect,{'Spiral','MainSub'}))
+                [B,map]=ffsnoise.region_effect(B,P,a,seed);
+            else
+                [B,map]=ffsnoise.make_noise(B,P,mode,a.grid,a.radius,seed,a.tiles);
+            end
         catch err
             fprintf(2,'Step %d (%s), pass %.0f\n',i,a.effect,pass);
             rethrow(err);

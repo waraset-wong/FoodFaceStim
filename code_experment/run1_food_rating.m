@@ -1,4 +1,4 @@
-        %% 01 | EDIT PARAMETER SUBJECT
+%% 01 | EDIT PARAMETER SUBJECT
 % FoodFaceStim V11.7 | run1_food_rating.m
 % Food | Day 1 ratings
 if exist('pendingBlockFile','var')
@@ -149,6 +149,8 @@ try
         screen=display_preflight.screen;
         [refresh_ok,win,rect,p.refresh_check]=ffs('open_checked_display',screen,p.background,mini_screen,expected_refresh_hz,refresh_tolerance_hz,display_preflight);
         if ~refresh_ok, return; end
+        clear inputGuard;
+        inputGuard=ffs_input_guard(false);
         if mini_screen
             p.image_size_px=round(p.image_size_px/2); p.eccentricity_px=round(p.eccentricity_px/2);
         end
@@ -158,7 +160,6 @@ try
         ffs('draw_fixation',win,cx,cy,p); Screen('Flip',win);
         p=ffs('check_geometry',win,p,false);
         ffs('draw_instruction',win,p,{'Loading images...','Please keep looking at the fixation.'},false);
-        HideCursor;
         p.ifi=p.refresh_check.ifi; p.timing_schedule='seconds_deadline_v1'; p.screen_rect=rect;
         assert(isfinite(p.ifi) && p.ifi>0,'Invalid refresh interval');
         keys.cat=[KbName('u') KbName('t') KbName('space')];
@@ -194,11 +195,11 @@ try
         p.completed_block=true;
         % No final key wait. Release PTB before any network file operations.
         fprintf('[COMPLETE] All responses collected; closing PTB screen.\n');
-        Screen('CloseAll'); ShowCursor; Priority(0);
+        Screen('CloseAll'); clear inputGuard; Priority(0);
         fprintf('[COMPLETE] Screen closed; preparing save.\n');
     catch ME
         try, Screen('CloseAll'); catch, end
-        try, ShowCursor; catch, end
+        clear inputGuard;
         try, Priority(0); catch, end
         rethrow(ME);
     end

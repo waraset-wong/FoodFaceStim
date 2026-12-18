@@ -27,7 +27,7 @@ category=types{choice};
 base=fullfile(root,'gen_noise_log',category);
 if ~isfolder(base), mkdir(base); end
 preset=ffsnoise.latest_preset(root,category);
-gray=false; inverted=false; swap=false; screenID=[];
+gray=false; inverted=false; swap=false; screenID=[]; fixPx=30; ratings=[];
 if isfile(preset)
     use=menu(['Load saved ' category ' preset?'],'Settings only (full image)','Settings + saved outline','Start fresh');
     if ~use, return; end
@@ -39,6 +39,7 @@ if isfile(preset)
         elseif isfield(cfg,'mode') && cfg.mode>=3
             legacyMode=cfg.mode;
         end
+        if isfield(cfg,'fixation_diameter_px'), fixPx=cfg.fixation_diameter_px; end
         gray=cfg.grayscale_both;
         inverted=cfg.main_rotation_deg==180; swap=strcmp(cfg.main_side,'right');
         image_size_px=cfg.image_size_px; eccentricity_px=cfg.eccentricity_px;
@@ -47,7 +48,7 @@ if isfile(preset)
 end
 f=figure('Name','Noise test | source coordinates','NumberTitle','off','Color','w');
 cleanup=onCleanup(@()deleteIfOpen(f));
-B=[];
+B=[]; ratings=[];
 while isgraphics(f)
     %% Preview selection BEFORE processing
     figure(f); clf(f);
@@ -119,7 +120,7 @@ while isgraphics(f)
                 end
             end
             ffsnoise.noise_polygon(Q);
-            P=Q; np=size(P,1); B=[];
+            P=Q; np=size(P,1); B=[]; ratings=[];
             if k==1
                 plot(ax,Q([1:n 1],1),Q([1:n 1],2),'co-','LineWidth',2,'MarkerFaceColor','k');
                 title(ax,sprintf('Done | %d/%d points | Outline closed',n,n));
@@ -129,21 +130,23 @@ while isgraphics(f)
         elseif k==4
             updated=ffsnoise.noise_editor(steps,P);
             if ~isequal(updated,steps)
-                steps=updated; legacyMode=0; B=[];
+                steps=updated; legacyMode=0; B=[]; ratings=[];
             end
         elseif k==5
+            ratings=[];
             [B,moved]=ffsnoise.noise_sequence(A,P,steps,legacyMode,true);
             if ~isgraphics(f), return; end
             ffsnoise.compare_view(f,preview,ffsnoise.noise_color(B,gray),summary);
         else
             assert(~isempty(B),'Choose Generate / compare first.');
             if k==6
-                [image_size_px,eccentricity_px,swap,inverted,gray,id,shown]=ffsnoise.noise_screen(A,B,image_size_px,eccentricity_px,swap,inverted,gray);
+                [image_size_px,eccentricity_px,swap,inverted,gray,id,shown,fixPx,trialRatings]=ffsnoise.noise_screen(A,B,image_size_px,eccentricity_px,swap,inverted,gray,fixPx);
                 if ~shown, continue; end
                 screenID=id;
+                ratings=trialRatings;
             end
             sides={'left','right'};
-            cfg=struct('version',4,'category',category,'source_file',file,...
+            cfg=struct('version',5,'fixation_diameter_px',fixPx,'category',category,'source_file',file,...
                 'canvas_px',[1000 1000],'outline_xy',P,'points',np,...
                 'steps',steps,'processing_order',label,'legacy_mode',legacyMode,...
                 'tiles_moved_per_pass_by_step',moved,'seed_increment_per_pass',1,...
@@ -152,6 +155,7 @@ while isgraphics(f)
                 'main_side',sides{1+swap},'image_size_px',image_size_px,...
                 'eccentricity_px',eccentricity_px,'gap_px',2*eccentricity_px-image_size_px,...
                 'last_screen_id',screenID,'event','PTB_exit');
+            cfg.appeal_preview=ratings;
             if k==6
                 folder=ffsnoise.new_log_folder(base,'PTB');
                 logPath=fullfile(folder,[category '_PTB.json']);

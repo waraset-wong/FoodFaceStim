@@ -280,6 +280,8 @@ try
         screen=display_preflight.screen;
         [refresh_ok,win,rect,p.refresh_check]=ffs('open_checked_display',screen,p.background,mini_screen,expected_refresh_hz,refresh_tolerance_hz,display_preflight);
         if ~refresh_ok, return; end
+        clear inputGuard;
+        inputGuard=ffs_input_guard(false);
         if mini_screen
             p.image_size_px=round(p.image_size_px/2); p.eccentricity_px=round(p.eccentricity_px/2);
         end
@@ -291,7 +293,7 @@ try
         assert(isfinite(p.ifi) && p.ifi>0,'Invalid refresh interval');
         % No frame-count conversion; the experimental targets remain in seconds.
         p.flip_submit_guard_sec=.020; % stop polling early; drain queued events after offset
-        p=ffs('check_geometry',win,p,true); HideCursor;
+        p=ffs('check_geometry',win,p,true);
         ffs('draw_instruction',win,p,{'Loading images...','Please keep looking at the fixation.'},false);
         keys.rate=[KbName('w') KbName('e') KbName('r') KbName('t') KbName('space') KbName('u') KbName('i') KbName('o') KbName('p')];
         keys.space=KbName('space'); keys.enter=KbName('Return'); keys.esc=KbName('ESCAPE');
@@ -392,7 +394,7 @@ try
         fprintf('Block end | trigger 252 | host time=%.6f | EEG=%d\n',p.time_block_end_trigger,EEG);
         % Close display before saving; release the serial object AFTER saving.
         fprintf('[COMPLETE] All responses collected; closing PTB screen.\n');
-        Screen('CloseAll'); ShowCursor; Priority(0);
+        Screen('CloseAll'); clear inputGuard; Priority(0);
         fprintf('[COMPLETE] Screen closed; preparing save.\n');
     catch ME
         if queue_started
@@ -402,7 +404,7 @@ try
             try, KbQueueRelease; catch, end
         end
         try, Screen('CloseAll'); catch, end
-        try, ShowCursor; catch, end
+        clear inputGuard;
         try, Priority(0); catch, end
         clear SerialPort;
         rethrow(ME);
