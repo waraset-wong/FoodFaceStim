@@ -1,0 +1,69 @@
+﻿Dataset,Severity,Path,Reason
+food_demo,REVIEW,picture\food_demo\main\food_positive\image_information.csv,"Extra file, not counted"
+food_demo,REVIEW,picture\food_demo\main\food_neutral\image_information.csv,"Extra file, not counted"
+food_demo,REVIEW,picture\food_demo\main\food_negative\image_information.csv,"Extra file, not counted"
+food_demo,REVIEW,picture\food_demo\main\object_positive\image_information.csv,"Extra file, not counted"
+food_demo,REVIEW,picture\food_demo\main\object_negative\image_information.csv,"Extra file, not counted"
+face_demo,FAIL,picture\face_demo\prepared\upright,Folder missing
+face_demo,FAIL,picture\face_demo\prepared\upright\face_001_positive.png,Missing expected filename
+face_demo,FAIL,picture\face_demo\prepared\upright\face_001_neutral.png,Missing expected filename
+face_demo,FAIL,picture\face_demo\prepared\upright\face_001_negative.png,Missing expected filename
+face_demo,FAIL,picture\face_demo\prepared\upright\face_002_positive.png,Missing expected filename
+face_demo,FAIL,picture\face_demo\prepared\upright\face_002_neutral.png,Missing expected filename
+face_demo,FAIL,picture\face_demo\prepared\upright\face_002_negative.png,Missing expected filename
+face_demo,FAIL,picture\face_demo\prepared\upright\face_003_positive.png,Missing expected filename
+face_demo,FAIL,picture\face_demo\prepared\upright\face_003_neutral.png,Missing expected filename
+face_demo,FAIL,picture\face_demo\prepared\upright\face_003_negative.png,Missing expected filename
+face_demo,FAIL,picture\face_demo\prepared\upright\face_004_positive.png,Missing expected filename
+face_demo,FAIL,picture\face_demo\prepared\upright\face_004_neutral.png,Missing expected filename
+face_demo,FAIL,picture\face_demo\prepared\upright\face_004_negative.png,Missing expected filename
+face_demo,FAIL,picture\face_demo\prepared\upright\face_005_positive.png,Missing expected filename
+face_demo,FAIL,picture\face_demo\prepared\upright\face_005_neutral.png,Missing expected filename
+face_demo,FAIL,picture\face_demo\prepared\upright\face_005_negative.png,Missing expected filename
+face_demo,FAIL,picture\face_demo\prepared\upright\face_006_positive.png,Missing expected filename
+face_demo,FAIL,picture\face_demo\prepared\upright\face_006_neutral.png,Missing expected filename
+face_demo,FAIL,picture\face_demo\prepared\upright\face_006_negative.png,Missing expected filename
+face_demo,FAIL,picture\face_demo\prepared\upright\face_007_positive.png,Missing expected filename
+face_demo,FAIL,picture\face_demo\prepared\upright\face_007_neutral.png,Missing expected filename
+face_demo,FAIL,picture\face_demo\prepared\upright\face_007_negative.png,Missing expected filename
+face_demo,FAIL,picture\face_demo\prepared\upright\face_008_positive.png,Missing expected filename
+face_demo,FAIL,picture\face_demo\prepared\upright\face_008_neutral.png,Missing expected filename
+face_demo,FAIL,picture\face_demo\prepared\upright\face_008_negative.png,Missing expected filename
+face_demo,FAIL,picture\face_demo\prepared\upright\face_009_positive.png,Missing expected filename
+face_demo,FAIL,picture\face_demo\prepared\upright\face_009_neutral.png,Missing expected filename
+face_demo,FAIL,picture\face_demo\prepared\upright\face_009_negative.png,Missing expected filename
+face_demo,FAIL,picture\face_demo\prepared\upright\face_010_positive.png,Missing expected filename
+face_demo,FAIL,picture\face_demo\prepared\upright\face_010_neutral.png,Missing expected filename
+face_demo,FAIL,picture\face_demo\prepared\upright\face_010_negative.png,Missing expected filename
+face_demo,FAIL,picture\face_demo\prepared\upright\face_011_positive.png,Missing expected filename
+face_demo,FAIL,picture\face_demo\prepared\upright\face_011_neutral.png,Missing expected filename
+face_demo,FAIL,picture\face_demo\prepared\upright\face_011_negative.png,Missing expected filename
+face_demo,FAIL,picture\face_demo\prepared\upright\face_012_positive.png,Missing expected filename
+face_demo,FAIL,picture\face_demo\prepared\upright\face_012_neutral.png,Missing expected filename
+face_demo,FAIL,picture\face_demo\prepared\upright\face_012_negative.png,Missing expected filename
+face_demo,FAIL,picture\face_demo\prepared\upright\face_013_positive.png,Missing expected filename
+face_demo,FAIL,picture\face_demo\prepared\upright\face_013_neutral.png,Missing expected filename
+face_demo,FAIL,picture\face_demo\prepared\upright\face_013_negative.png,Missing expected filename
+face_demo,FAIL,picture\face_demo\prepared\upright\face_014_positive.png,Missing expected filename
+face_demo,FAIL,picture\face_demo\prepared\upright\face_014_neutral.png,Missing expected filename
+face_demo,FAIL,picture\face_demo\prepared\upright\face_014_negative.png,Missing expected filename
+face_demo,FAIL,picture\face_demo\prepared\upright\face_015_positive.png,Missing expected filename
+face_demo,FAIL,picture\face_demo\prepared\upright\face_015_neutral.png,Missing expected filename
+face_demo,FAIL,picture\face_demo\prepared\upright\face_015_negative.png,Missing expected filename
+face_demo,FAIL,picture\face_demo\prepared\upright\face_016_positive.png,Missing expected filename
+face_demo,FAIL,picture\face_demo\prepared\upright\face_016_neutral.png,Missing expected filename
+face_demo,FAIL,picture\face_demo\prepared\upright\face_016_negative.png,Missing expected filename
+face_demo,FAIL,picture\face_demo\prepared\upright\face_017_positive.png,Missing expected filename
+face_demo,FAIL,picture\face_demo\prepared\upright\face_017_neutral.png,Missing expected filename
+face_demo,FAIL,picture\face_demo\prepared\upright\face_017_negative.png,Missing expected filename
+face_demo,FAIL,picture\face_demo\prepared\upright\face_018_positive.png,Missing expected filename
+face_demo,FAIL,picture\face_demo\prepared\upright\face_018_neutral.png,Missing expected filename
+face_demo,FAIL,picture\face_demo\prepared\upright\face_018_negative.png,Missing expected filename
+face_demo,FAIL,picture\face_demo\prepared\upright\face_019_positive.png,Missing expected filename
+face_demo,FAIL,picture\face_demo\prepared\upright\face_019_neutral.png,Missing expected filename
+face_demo,FAIL,picture\face_demo\prepared\upright\face_019_negative.png,Missing expected filename
+face_demo,FAIL,picture\face_demo\prepared\upright\face_020_positive.png,Missing expected filename
+face_demo,FAIL,picture\face_demo\prepared\upright\face_020_neutral.png,Missing expected filename
+face_demo,FAIL,picture\face_demo\prepared\upright\face_020_negative.png,Missing expected filename
+face_demo,FAIL,picture\face_demo\prepared\mapping.csv,Missing mapping.csv
+face_demo,FAIL,picture\face_demo\prepared\manifest.json,Missing manifest. Run tool_face_rename and Convert.

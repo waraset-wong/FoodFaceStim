@@ -1,0 +1,6 @@
+﻿Dataset,Severity,Path,Reason
+food_demo,REVIEW,picture\food_demo\main\food_positive\image_information.csv,"Extra file, not counted"
+food_demo,REVIEW,picture\food_demo\main\food_neutral\image_information.csv,"Extra file, not counted"
+food_demo,REVIEW,picture\food_demo\main\food_negative\image_information.csv,"Extra file, not counted"
+food_demo,REVIEW,picture\food_demo\main\object_positive\image_information.csv,"Extra file, not counted"
+food_demo,REVIEW,picture\food_demo\main\object_negative\image_information.csv,"Extra file, not counted"
