@@ -33,8 +33,8 @@ refresh_tolerance_hz = .5; % accepts e.g. 59.94 Hz
 screen_override = [];
 print_trial_live = false; % true ONLY in test mode: command window output may affect timing
 preflight_only = false; % true: check order and image paths without opening PTB
-image_size_px = 600;
-eccentricity_px = 325; % Must be >= (image size + fixation diameter)/2.
+image_size_px = 340;
+eccentricity_px = 200; % Must be >= (image size + fixation diameter)/2.
 display_settings = ffs('display_settings'); % edit shared display settings in ffs.m
 fixation_size_px = display_settings.fixation_size_px;
 % Keep identical geometry across all blocks of a main dataset.
@@ -153,12 +153,14 @@ try
         p.practice_mode=false;
     end
     % Keep the immutable Run 3/Practice order codes; replace only the actual Run 4 stimulus codes.
+    assert(all(contains(strrep(string(p.image_scramble_path),char(92),'/'),'/noise/')),'Old noise folder in order. Generate a fresh order.');
+    assert(isfield(p,'noise_source_id') && all(p.noise_source_id~=p.image_global_id),'Old or invalid pairs. Rebuild orders in a fresh participant folder.');
     p=ffs('food_paths',p);
     if subNum==999 && ~practice_mode
         for field={'image_path','image_scramble_path'}
             paths=strrep(string(p.(field{1})),char(92),'/');
             assert(all(startsWith(paths,'picture/food_use/')),'999 requires food_use.');
-            assert(all(isfile(fullfile(root,paths))),'Real Food pairs missing. Run run0_1_food_setting with picture_set=use.');
+            assert(all(isfile(fullfile(root,paths))),'Real Food pairs missing. Run run_setting_06_food_noise with picture_set=use.');
         end
     end
     p.order_trigger=double(p.trigger);

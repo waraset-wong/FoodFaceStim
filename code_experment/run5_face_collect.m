@@ -40,10 +40,15 @@ try
             for field={'subNum','day','session','block','condition','identity','gender','emotion','position_right_left','mode','target_deg','other_deg','image_path','other_path'}
                 f=field{1}; assert(isequal(q.(f),o.(f)),'Order mismatch %s in %s',f,path);
             end
+            noiseID=nan(60,1);
+            if isfield(o,'noise_source_id')
+                assert(isequal(q.noise_source_id,o.noise_source_id),'Noise order mismatch');
+                noiseID=q.noise_source_id(:);
+            end
             blocks{end+1}=q;
             x=ones(60,1);
-            rows{end+1}=table(x*subNum,x*day,x*s,x*b,q.trial(:),q.trigger(:),q.condition(:),q.identity(:),q.gender(:),q.emotion(:),q.position_right_left(:),q.target_deg(:),q.other_deg(:),q.rate_appealing(:),q.rt_appealing(:),q.actual_stim_duration(:),q.missed_flip(:),x*q.fasting_yes_no,repmat(string(protocol),60,1),...
-               'VariableNames',{'subject','day','session','block','trial','trigger','condition','identity','gender','emotion','position','target_deg','other_deg','appeal','rt_s','duration_s','missed_flip','fasting','mode'});
+            rows{end+1}=table(x*subNum,x*day,x*s,x*b,q.trial(:),noiseID,q.trigger(:),q.condition(:),q.identity(:),q.gender(:),q.emotion(:),q.position_right_left(:),q.target_deg(:),q.other_deg(:),q.rate_appealing(:),q.rt_appealing(:),q.actual_stim_duration(:),q.missed_flip(:),x*q.fasting_yes_no,repmat(string(protocol),60,1),...
+               'VariableNames',{'subject','day','session','block','trial','noise_source_id','trigger','condition','identity','gender','emotion','position','target_deg','other_deg','appeal','rt_s','duration_s','missed_flip','fasting','mode'});
         end
     end
     assert(~isempty(rows),'No completed blocks');

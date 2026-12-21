@@ -1,3 +1,4 @@
+
 %% 01 | EDIT PARAMETER SUBJECT
 % FoodFaceStim V11.7 | Baseline once before and once after each day.
 if exist('pendingBlockFile','var'), error('Finish section 04 of the previous script first.'); end

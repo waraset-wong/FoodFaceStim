@@ -6,7 +6,7 @@ if exist('pendingBlockFile','var')
 end
 clear; clc;
 stepFile = 'run1_food_rating';
-subNum = 1 ;
+subNum = 1000 ;
 p.subNum = subNum;
 p.day = 1;
 p.block = 1;                % choose 1 to 16 manually
@@ -15,6 +15,7 @@ p.hand = 'r';
 p.age = 20;
 p.tall = 170;
 p.weight = 60;
+
 % Optional Day 1 metadata; NaN = not collected (never assume hungry/full).
 p.fasting_yes_no = NaN;       % 1 = Hungry/Yes, 2 = Full/No, NaN = unknown
 p.fasting_duration_hr = NaN;  % hours on arrival, same across Day 1 blocks
@@ -246,7 +247,9 @@ for j=1:numel(f)
     assert(isfield(s,f{j}) && numel(s.(f{j}))==n,'Invalid order field: %s',f{j});
     p.(f{j})=reshape(s.(f{j}),1,[]);
 end
-t=p.image_type_food_object; v=p.image_valence_positive_neutral_negative; r=p.position_right_left; c=p.condition;
+assert(all(contains(strrep(string(p.image_scramble_path),char(92),'/'),'/noise/')),'Old noise folder in order. Generate a fresh order.');
+    assert(isfield(p,'noise_source_id') && all(p.noise_source_id~=p.image_global_id),'Old or invalid pairs. Rebuild orders in a fresh participant folder.');
+    t=p.image_type_food_object; v=p.image_valence_positive_neutral_negative; r=p.position_right_left; c=p.condition;
 assert(all(ismember(t,1:2)) && all(ismember(v,1:3)) && all(ismember(r,1:2)),'Invalid condition codes');
 assert(all(double(c)==(double(t)-1)*6+(double(v)-1)*2+double(r)) && all(accumarray(double(c(:)),1,[12 1])==count),'Unbalanced block');
 assert(numel(unique(p.image_global_id))==n,'Duplicate image IDs');

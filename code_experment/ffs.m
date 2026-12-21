@@ -52,7 +52,7 @@ end
 % ========================================================================
 function ui=ffs_display_settings()
 ui.fixation_shape='dot';  % 'cross' or 'dot'
-ui.fixation_size_px=30;     % cross total span OR dot diameter
+ui.fixation_size_px=10;     % cross total span OR dot diameter
 ui.fixation_line_px=3;      % cross thickness (ignored for dot)
 ui.fixation_color=0;        % black (0..255), or RGB [r g b]
 ui.font_name='Arial';
@@ -224,25 +224,27 @@ function p=ffs_get_practice(root,day,n)
 % Load only the shared practice order. Never load a participant's main order.
 assert(isscalar(day) && ismember(day,1:3),'Invalid practice day');
 assert(isscalar(n) && ismember(n,12:12:60),'Practice trials must be 12,24,36,48 or 60');
-file=fullfile(root,'data','food_practice_order.mat');
-assert(isfile(file),'Missing practice order: run run0_1_food_setting for practice');
+file=fullfile(root,'data','food_practice_noise.mat');
+assert(isfile(file),'Missing practice order: run run_setting_06_food_noise for practice');
 A=load(file,'orders'); p=A.orders(day);
 assert(p.day==day && strcmp(p.picture_set,'practice') && p.n_trial==60,'Invalid practice order');
-fields={'trial','image_global_id','image_local_id','image_type_food_object','image_valence_positive_neutral_negative','selected_valence_positive_neutral_negative','position_right_left','condition','trigger','image_name','image_path','image_scramble_name','image_scramble_path'};
+fields={'trial','noise_source_id','image_global_id','image_local_id','image_type_food_object','image_valence_positive_neutral_negative','selected_valence_positive_neutral_negative','position_right_left','condition','trigger','image_name','image_path','image_scramble_name','image_scramble_path'};
 for k=1:numel(fields), f=fields{k}; assert(numel(p.(f))==60,'Invalid practice field: %s',f); x=p.(f); p.(f)=reshape(x(1:n),1,[]); end
 p.n_trial=n;
 assert(numel(unique(p.image_global_id))==n && all(accumarray(double(p.condition(:)),1,[12 1])==n/12),'Practice order not balanced');
 assert(all(p.condition==(double(p.image_type_food_object)-1)*6+(double(p.image_valence_positive_neutral_negative)-1)*2+double(p.position_right_left)),'Practice condition mismatch');
 assert(all(p.trigger==100+p.condition),'Practice trigger mismatch');
 % The database must describe the actual generated noise pairs.
-D=load(fullfile(root,'picture','food_practice','image_database.mat'),'db'); db=D.db;
+D=load(fullfile(root,'picture','food_practice','image_database_noise.mat'),'db'); db=D.db;
 assert(strcmp(db.picture_set,'practice') && numel(db.image_global_id)==60,'Invalid practice database');
 [ok,ix]=ismember(p.image_global_id,db.image_global_id); assert(all(ok),'Practice IDs not in database');
+[ok,ni]=ismember(p.noise_source_id,db.image_global_id);
+assert(all(ok) && all(ni~=ix) && all(ceil(ni/10)==ceil(ix/10)));
 for k=1:n
-    assert(strcmp(p.image_name{k},db.image_name{ix(k)}) && strcmp(p.image_scramble_name{k},db.image_scramble_name{ix(k)}),'Practice database name mismatch');
+    assert(strcmp(p.image_name{k},db.image_name{ix(k)}) && strcmp(p.image_scramble_name{k},db.image_scramble_name{ni(k)}),'Practice database name mismatch');
     for f={'image_path','image_scramble_path'}
-        key=f{1}; paths=db.(key); planned=p.(key);
-        assert(strcmp(strrep(planned{k},'\','/'),strrep(paths{ix(k)},'\','/')),'Practice database path mismatch');
+        key=f{1}; paths=db.(key); planned=p.(key); src=ix(k); if strcmp(key,'image_scramble_path'), src=ni(k); end
+        assert(strcmp(strrep(planned{k},'\','/'),strrep(paths{src},'\','/')),'Practice database path mismatch');
     end
 end
 fprintf('Practice order | Day %d | %d trials | %d per condition\n',day,n,n/12);
@@ -315,7 +317,7 @@ function ffs_prepare_practice(root)
 % The planned filenames are fixed; no image files are required to make the order.
 % Every consecutive 12 trials has all 12 Type x Valence x Side conditions.
 folder=fullfile(root,'data'); if ~isfolder(folder), mkdir(folder); end
-file=fullfile(folder,'food_practice_order.mat');
+file=fullfile(folder,'food_practice_noise.mat');
 if isfile(file)
     A=load(file,'orders'); assert(numel(A.orders)==3,'Invalid practice order');
     fprintf('Existing practice order retained: %s\n',file); return;
@@ -349,6 +351,10 @@ for day=1:3
         q.image_path{j}=fullfile('picture','food_practice','main',group,q.image_name{j});
         q.image_scramble_path{j}=fullfile('picture','food_practice','noise',group,q.image_scramble_name{j});
     end
+    donor=ffs_pair(gg,41000+day);
+    q.noise_source_id=id(donor);
+    q.image_scramble_path=q.image_scramble_path(donor);
+    q.image_scramble_name=q.image_scramble_name(donor);
     assert(numel(unique(id))==60,'Duplicate practice image');
     if day==1, orders=repmat(q,1,3); end
     orders(day)=q;
@@ -885,8 +891,8 @@ fprintf(['Trial %02d/%02d | ID=%d | cond=%d | %s | stimulus trigger=%d | ' ...
 end
 
 function root=project_root()
-root=fileparts(fileparts(which('ffs')));
-assert(isfile(fullfile(root,'code_experment','run0_2_face_setting.m')),'Set Current Folder to FoodFaceStim/code_experment');
+root=fileparts(fileparts(mfilename('fullpath')));
+assert(isfile(fullfile(root,'code_experment','run1_food_rating.m')),'Set Current Folder to FoodFaceStim/code_experment');
 end
 
 function tf=is_test_subject(id)

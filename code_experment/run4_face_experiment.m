@@ -33,8 +33,8 @@ refresh_tolerance_hz = .5; % accepts e.g. 59.94 Hz
 screen_override = [];
 print_trial_live = false; % true ONLY in test mode: command window output may affect timing
 preflight_only = false; % true: check order and image paths without opening PTB
-image_size_px = 600;
-eccentricity_px = 325; % Must be >= (image size + fixation diameter)/2.
+image_size_px = 340;
+eccentricity_px = 200; % Must be >= (image size + fixation diameter)/2.
 display_settings = ffs('display_settings'); % edit shared display settings in ffs.m
 fixation_size_px = display_settings.fixation_size_px;
 % Keep identical geometry across all blocks of a main dataset.
@@ -99,7 +99,7 @@ try
     end
     [progress,records]=ffs('progress',root,sub,day,folder);
     if practice_mode
-        D=load(fullfile(root,'data','face_cartoon_noise_order.mat'));
+        D=load(fullfile(root,'data','face_cartoon_spiral_order.mat'));
         assert(isequal(D.catalog,ffs_face('catalog',root,'face_practice')),'Cartoon catalog changed. Rebuild practice order.');
         D.practice=D.practice(day-1); D.practice.subNum=sub;
     else
@@ -132,7 +132,7 @@ try
     if practice_mode
         assert(ismember(practice_n_trial,12:12:60));
         p=D.practice;
-        for field={'trial','condition','gender','identity','emotion','image_global_id','position_right_left','image_path','other_path','target_deg','other_deg','trigger'}
+        for field={'trial','condition','gender','identity','emotion','noise_source_id','image_global_id','position_right_left','image_path','other_path','target_deg','other_deg','trigger'}
             v=p.(field{1}); p.(field{1})=v(1:practice_n_trial);
         end
         p.n_trial=practice_n_trial;
@@ -160,7 +160,10 @@ try
         stem=string(D.catalog.stem(p.image_global_id(j)));
         target=fullfile(base,'upright',stem+".png");
         if p.target_deg(j)==180, target=fullfile(base,'inverted',stem+"_inv.png"); end
-        other=fullfile(base,'noise',stem+"_noise.png");
+        assert(isfield(p,'noise_source_id'),'Rebuild face orders with spiral noise.');
+        donor=p.noise_source_id(j);
+        assert(donor~=p.image_global_id(j) && D.catalog.emotion(donor)==p.emotion(j),'Invalid Face noise source');
+        other=fullfile(base,'noise',string(D.catalog.stem(donor))+"_noise.png");
         assert(strcmp(strrep(string(p.image_path(j)),'/',filesep),target) && strcmp(strrep(string(p.other_path(j)),'/',filesep),other),'Face/noise mismatch at trial %d',j);
     end
     % Keep the immutable Run 3/Practice order codes; replace only the actual Run 4 stimulus codes.

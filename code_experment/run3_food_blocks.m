@@ -73,8 +73,14 @@ try
     day1Folder=fullfile(subDir,'day1');
     % Load complete Day 1 once. Selected images are linked by global ID.
     source=ffs('load_day1',day1Folder,subNum);
+    Dnoise=load(fullfile(root,'picture',['food_' ffs('picture_set',p)],'image_database_noise.mat'),'db');
+    db=Dnoise.db;
+    assert(isequal(db.image_global_id,1:1536) && all(db.image_type_food_object(p.image_global_id)==t),'Noise database mismatch');
     for d=1:2
         day=d+1; rng(selection_seed+subNum+day*100000,'twister'); day_rng_initial=rng;
+        pool=[sets{1,:,d} sets{2,:,d}];
+        donor=zeros(size(t));
+        donor(pool)=pool(ffs_pair(3*double(t(pool))+double(v(pool)),selection_seed+subNum+day*100000+70000));
         blocks=struct([]); counts=zeros(n_session*B,12);
         for s=1:n_session
             fprintf('Generating Day %d | Session %d/%d\n',day,s,n_session);
@@ -92,6 +98,9 @@ try
                 k=(s-1)*B+b; ix=[buckets{b,:}]; cond=repelem(1:12,kSide); pos=2-mod(cond,2);
                 z=randperm(n_trial); ix=ix(z); cond=cond(z); pos=pos(z);
                 q=struct(); for m=1:numel(meta), q.(meta{m})=p.(meta{m})(ix); end
+                q.noise_source_id=p.image_global_id(donor(ix));
+                q.image_scramble_path=db.image_scramble_path(q.noise_source_id);
+                q.image_scramble_name=db.image_scramble_name(q.noise_source_id);
                 q.subNum=subNum; q.day=day; q.session=s; q.block=b; q.block_global=k;
                 q.n_session=n_session; q.n_block_per_session=B; q.n_block=B; q.n_trial=n_trial; q.trial=1:n_trial;
                 q.position_right_left=pos; q.condition=cond; q.simulated=p.simulated;

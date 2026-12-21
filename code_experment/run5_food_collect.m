@@ -54,13 +54,15 @@ try
     end
     % Reference shared image database, with mapping if available. Images remain external.
     p.picture_set=ffs('picture_set',S.p);
-    p.image_database_file=fullfile('picture',['food_' p.picture_set],'image_database.mat');
+    p.image_database_file=fullfile('picture',['food_' p.picture_set],'image_database_noise.mat');
+    if any(contains(strrep(string(source.blocks{1}.image_scramble_path),char(92),'/'),'/noise_spiral/')), p.image_database_file=fullfile('picture',['food_' p.picture_set],'image_database_spiral.mat'); end
+    if ~isfield(source.blocks{1},'noise_source_id'), p.image_database_file=fullfile('picture',['food_' p.picture_set],'image_database.mat'); end
     if strcmp(p.picture_set,'legacy'), p.image_database_file='image_database.mat'; end
     if isfile(fullfile(root,p.image_database_file)), p.image_database=load(fullfile(root,p.image_database_file)); end
     selectedIDs = double(S.p.image_global_id(:)');
     assert(numel(unique(selectedIDs))==600,'Expected 600 selected images');
     % Tables are numeric/cell-string trial columns, raw blocks retain every field.
-    common={'image_global_id','image_local_id','image_type_food_object','image_valence_positive_neutral_negative','position_right_left','condition','trial','rate_appealing','rt_appealing','actual_stim_duration','missed_flip','completed_trial','stim_duration_error_ms','timing_outlier'};
+    common={'noise_source_id','image_global_id','image_local_id','image_type_food_object','image_valence_positive_neutral_negative','position_right_left','condition','trial','rate_appealing','rt_appealing','actual_stim_duration','missed_flip','completed_trial','stim_duration_error_ms','timing_outlier'};
     d1extra={'response_food_object_unsure','response_correct_incorrect_unsure','rt_categorization','time_stim_onset','time_stim_offset','actual_pre_fixation'};
     mainextra={'selected_valence_positive_neutral_negative','day1_rate_appealing','day1_rt_appealing','day1_block','day1_trial','day1_response_food_object_unsure','day1_response_correct_incorrect_unsure','day1_rt_categorization','day1_position_right_left','day1_condition','trigger','order_trigger','stimulus_trial_index','stimulus_trigger_cycle','response_trigger','time_trigger','time_trigger_return','time_response_trigger','time_response_trigger_return','response_trigger_delay_ms','response_trigger_after_offset','time_stim_onset','time_stim_offset','time_iti_onset','actual_iti','iti_shuf','response_timeout','iti_duration_error_ms','iti_timing_outlier'};
     p.day1_trials=makeTable(source.blocks,[common d1extra],1);

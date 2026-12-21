@@ -23,7 +23,7 @@ rel=fullfile('picture',setName);
 upright=fullfile(rel,'upright',t.stem+".png");
 inverted=fullfile(rel,'inverted',t.stem+"_inv.png");
 noise=fullfile(rel,'noise',t.stem+"_noise.png");
-assert(all(isfile(fullfile(root,upright))) && all(isfile(fullfile(root,inverted))),'Run run0_2_face_setting for %s',setName);
+assert(all(isfile(fullfile(root,upright))) && all(isfile(fullfile(root,inverted))),'Run run_setting_07_face_noise for %s',setName);
 if C==12, assert(all(isfile(fullfile(root,noise))),'Missing noise images'); end
 rng(seed+double(~isPr)*subNum,'twister');
 strata=t.gender;
@@ -44,6 +44,7 @@ for g=1:2
     end
 end
 for day=2:3
+    donor=ffs_pair(t.emotion,seed+subNum+day*100000);
     total=zeros(C,2);
     for k=1:(20-19*isPr)
         q=struct(); q.subNum=subNum; q.day=day; q.mode=mode; q.picture_set=setName;
@@ -78,7 +79,8 @@ for day=2:3
         q.image_path=reshape(upright(ids),1,[]); q.target_deg=zeros(1,60);
         q.target_deg=180*mod(floor((q.condition-1)/2),2);
         invertedMask=q.target_deg==180; q.image_path(invertedMask)=reshape(inverted(ids(invertedMask)),1,[]);
-        q.other_path=reshape(noise(ids),1,[]); q.other_deg=zeros(1,60);
+        q.noise_source_id=reshape(donor(ids),1,[]);
+        q.other_path=reshape(noise(q.noise_source_id),1,[]); q.other_deg=zeros(1,60);
         assert(sum(invertedMask)==30 && sum(q.position_right_left==1)==30);
         q.trigger=100+q.condition;
         if isPr
@@ -102,29 +104,23 @@ end
 if isPr, orders=practice; end
 end
 
-% Convert original files to square upright images without stretching.
+% Install the verified run_setting_03_face_rename output without re-resizing.
 function convert_images(sets)
 if nargin==0, sets={'face_practice','face_use'}; end
 root=ffs('root');
 for s=sets
     d=fullfile(root,'picture',s{1});
     t=face_catalog(root,s{1});
+    src=fullfile(d,'prepared');
+    ref=readtable(fullfile(src,'mapping.csv'),'TextType','string');
+    assert(isequal(ref.source,t.source) && isequal(ref.stem,t.stem) && ...
+        isequal(ref.emotion,t.emotion) && isequal(ref.gender,t.gender),'Face catalog mismatch');
     for i=1:height(t)
-        [x,map,alpha]=imread(fullfile(d,'original',t.source(i)));
-        if ~isempty(map), x=ind2rgb(x,map); end
-        if ~isa(x,'uint8'), x=im2uint8(x); end
-        if ~isempty(alpha)
-            a=im2double(alpha); x=uint8(double(x).*a+128*(1-a));
-        end
-        assert(ismember(size(x,3),[1 3]),'Expected grayscale or RGB');
-        scale=1000/max(size(x,1),size(x,2));
-        hw=max(1,round(scale*[size(x,1) size(x,2)]));
-        if scale~=1, x=imresize(x,hw,'bilinear','Antialiasing',true); end
-        y=repmat(uint8(128),1000,1000,size(x,3)); offset=floor((1000-hw)/2);
-        y(offset(1)+(1:hw(1)),offset(2)+(1:hw(2)),:)=x;
+        y=imread(fullfile(src,'upright',t.stem(i)+".png"));
+        assert(isa(y,'uint8') && size(y,1)==1000 && size(y,2)==1000);
         face_write(fullfile(d,'upright',t.stem(i)+".png"),y);
     end
-    writetable(t,fullfile(d,'catalog.csv'));
+    writetable(t,fullfile(d,'catalog_spiral.csv'));
     fprintf('%s: %d identities, %d images\n',s{1},height(t)/3,height(t));
 end
 
@@ -145,20 +141,26 @@ end
 
 end
 
-% Independent deterministic tile permutations using the Food 10x10 grid.
+% Same spiral and hierarchical scrambling as Food.
 function noise_images(sets)
 if nargin==0, sets={'face_practice','face_use'}; end
 root=ffs('root'); seed=2026;
 for s=sets
     d=fullfile(root,'picture',s{1}); t=face_catalog(root,s{1});
-    stream=RandStream('mt19937ar','Seed',seed+strcmp(s{1},'face_practice'));
-    permutations=zeros(height(t),100);
-    for i=1:height(t)
-        x=imread(fullfile(d,'upright',t.stem(i)+".png"));
-        permutations(i,:)=randperm(stream,100);
-        face_write(fullfile(d,'noise',t.stem(i)+"_noise.png"),ffs('tiles',x,10,permutations(i,:)));
+    noise_seed=seed+(1:height(t));
+    stage=tempname(d); mkdir(stage); meta=[tempname(d) '.mat'];
+    try
+        for i=1:height(t)
+            x=imread(fullfile(d,'upright',t.stem(i)+".png"));
+            face_write(fullfile(stage,t.stem(i)+"_noise.png"),ffs_spiral(x,noise_seed(i)));
+        end
+        save(meta,'t','seed','noise_seed');
+        publish_noise(d,stage,meta,fullfile(d,'noise_spiral_map.mat'),true);
+    catch ME
+        if isfolder(stage), rmdir(stage,'s'); end
+        if isfile(meta), delete(meta); end
+        rethrow(ME);
     end
-    save(fullfile(d,'noise_map.mat'),'t','seed','permutations');
     fprintf('Created/verified %d noise images in %s\n',height(t),s{1});
 end
 
@@ -170,7 +172,7 @@ if nargin==0, sets={'face_practice','face_use'}; end
 root=ffs('root');
 for s=sets
     d=fullfile(root,'picture',s{1}); t=face_catalog(root,s{1});
-    a=load(fullfile(d,'noise_map.mat'));
+    a=load(fullfile(d,'noise_spiral_map.mat'));
     assert(isequal(t,a.t),'Noise catalog mismatch');
     if strcmp(s{1},'face_practice'), practiceIDs=t.identity;
     elseif exist('practiceIDs','var'), assert(isempty(intersect(practiceIDs,t.identity)),'ID overlap'); end
@@ -180,8 +182,7 @@ for s=sets
         v=imread(fullfile(d,'inverted',n+"_inv.png"));
         w=imread(fullfile(d,'noise',n+"_noise.png"));
         assert(size(u,1)==1000 && size(u,2)==1000 && isequal(v,rot90(u,2)),'Rotation mismatch: %s',n);
-        perm=a.permutations(i,:);
-        assert(isequal(sort(perm),1:100) && isequal(w,ffs('tiles',u,10,perm)),'Noise mismatch: %s',n);
+        assert(isequal(w,ffs_spiral(u,a.noise_seed(i))),'Noise mismatch: %s',n);
     end
     fprintf('PASS %s | %d identities, %d triples\n',s{1},height(t)/3,height(t));
 end
@@ -218,7 +219,12 @@ else
     assert(all(ismember([1 2],gender)),'Both genders required');
 end
 t=table(id,gender,emotion,stem,string({a.name})','VariableNames',{'identity','gender','emotion','stem','source'});
-t=sortrows(t,'stem');
+t=sortrows(t,{'identity','emotion'});
+[~,~,number]=unique(t.identity);
+labels=["positive","neutral","negative"];
+for j=1:height(t)
+    t.stem(j)=compose("face_%03d_",number(j))+labels(t.emotion(j));
+end
 end
 
 function face_write(path,im)
@@ -226,6 +232,7 @@ function face_write(path,im)
 if isfile(path)
     assert(isequal(imread(path),im),'Conflicting stimulus: %s. Archive existing outputs before changing stimuli.',path); return
 end
+if ~isfolder(fileparts(path)), mkdir(fileparts(path)); end
 tmp=[tempname(fileparts(path)) '.png'];
 imwrite(im,tmp);
 assert(isequal(imread(tmp),im),'Readback failed: %s',tmp);
