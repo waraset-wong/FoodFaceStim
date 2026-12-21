@@ -1,0 +1,7 @@
+Dataset,Status,Verified,Expected,Errors,Extra
+food_demo,PASS,1536,1536,0,0
+food_use,PASS,1536,1536,0,0
+food_practice,PASS,60,60,0,0
+face_demo,PASS,60,60,0,0
+face_use,PASS,72,72,0,0
+face_practice,PASS,30,30,0,0
